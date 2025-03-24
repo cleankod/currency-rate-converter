@@ -5,8 +5,10 @@ import feign.httpclient.ApacheHttpClient;
 import feign.jackson.JacksonDecoder;
 import feign.jackson.JacksonEncoder;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import pl.cleankod.exchange.core.gateway.AccountRepository;
@@ -16,16 +18,22 @@ import pl.cleankod.exchange.core.usecase.FindAccountUseCase;
 import pl.cleankod.exchange.entrypoint.AccountController;
 import pl.cleankod.exchange.entrypoint.ExceptionHandlerAdvice;
 import pl.cleankod.exchange.provider.AccountInMemoryRepository;
-import pl.cleankod.exchange.provider.CurrencyConversionNbpService;
 import pl.cleankod.exchange.provider.nbp.ExchangeRatesNbpClient;
 
 import java.util.Currency;
 
-@SpringBootConfiguration
-@EnableAutoConfiguration
+@SpringBootApplication(scanBasePackages = "pl.cleankod.exchange.provider")
+@EnableCaching
 public class ApplicationInitializer {
     public static void main(String[] args) {
         SpringApplication.run(ApplicationInitializer.class, args);
+    }
+
+    @Bean
+    public CacheManager cacheManager() {
+        CacheManager cacheManager = new ConcurrentMapCacheManager("currencyRates");
+        System.out.println("Cache Manager Initialized: " + cacheManager.getClass().getName());
+        return cacheManager;
     }
 
     @Bean
@@ -44,13 +52,8 @@ public class ApplicationInitializer {
     }
 
     @Bean
-    CurrencyConversionService currencyConversionService(ExchangeRatesNbpClient exchangeRatesNbpClient) {
-        return new CurrencyConversionNbpService(exchangeRatesNbpClient);
-    }
-
-    @Bean
-    FindAccountUseCase findAccountUseCase(AccountRepository accountRepository) {
-        return new FindAccountUseCase(accountRepository);
+    FindAccountUseCase findAccountUseCase(AccountRepository accountRepository, FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase) {
+        return new FindAccountUseCase(accountRepository, findAccountAndConvertCurrencyUseCase);
     }
 
     @Bean
@@ -64,9 +67,8 @@ public class ApplicationInitializer {
     }
 
     @Bean
-    AccountController accountController(FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase,
-                                        FindAccountUseCase findAccountUseCase) {
-        return new AccountController(findAccountAndConvertCurrencyUseCase, findAccountUseCase);
+    AccountController accountController(FindAccountUseCase findAccountUseCase) {
+        return new AccountController(findAccountUseCase);
     }
 
     @Bean

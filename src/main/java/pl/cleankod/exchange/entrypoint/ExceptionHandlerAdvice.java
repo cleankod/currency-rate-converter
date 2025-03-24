@@ -16,4 +16,10 @@ public class ExceptionHandlerAdvice {
     protected ResponseEntity<ApiError> handleBadRequest(CurrencyConversionException ex) {
         return ResponseEntity.badRequest().body(new ApiError(ex.getMessage()));
     }
+
+    @ExceptionHandler(Exception.class)
+    protected ResponseEntity<ApiError> handleGlobalException(Exception ex) {
+        ApiError apiError = new ApiError("An unexpected error occurred. Please try again later.");
+        return ResponseEntity.internalServerError().body(apiError);
+    }
 }

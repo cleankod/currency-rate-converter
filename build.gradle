@@ -14,18 +14,28 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
+ext {
+    springBootVersion = '2.6.4'
+    resilience4jVersion = '1.7.0'
+    groovyVersion = '3.0.9'
+    spockVersion = '2.0-groovy-3.0'
+    feignVersion = '11.8'
+    jacksonVersion = '2.13.1'
+}
+
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web:2.6.3'
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.13.1'
-    implementation 'io.github.openfeign:feign-httpclient:11.8'
-    implementation 'io.github.openfeign:feign-jackson:11.8'
+    implementation "org.springframework.boot:spring-boot-starter-web:$springBootVersion"
+    implementation "org.springframework.boot:spring-boot-starter-cache:$springBootVersion"
+    implementation "org.springframework.boot:spring-boot-starter-aop:$springBootVersion"
+    implementation "org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j:2.1.6"
+    implementation "io.github.resilience4j:resilience4j-spring-boot2:$resilience4jVersion"
+    implementation "io.github.openfeign:feign-httpclient:$feignVersion"
+    implementation "io.github.openfeign:feign-jackson:$feignVersion"
+    implementation "com.fasterxml.jackson.core:jackson-databind:$jacksonVersion"
 
-    // Use the latest Groovy version for Spock testing
-    testImplementation 'org.codehaus.groovy:groovy:3.0.9'
-
-    // Use the awesome Spock testing and specification framework even with Java
-    testImplementation 'org.spockframework:spock-core:2.0-groovy-3.0'
-
+    // Testing dependencies
+    testImplementation "org.codehaus.groovy:groovy:$groovyVersion"
+    testImplementation "org.spockframework:spock-core:$spockVersion"
     testImplementation 'org.apache.httpcomponents:httpclient:4.5.13'
     testImplementation 'com.github.tomakehurst:wiremock-jre8:2.27.2'
 }
