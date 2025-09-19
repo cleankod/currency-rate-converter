@@ -51,7 +51,7 @@ public class AccountController {
     @GetMapping(path = "/number={number}")
     public ResponseEntity<AccountResponse> findAccountByNumber(@PathVariable String number, @RequestParam(required = false) String currency) {
         Account.Number accountNumber = Account.Number.of(URLDecoder.decode(number, StandardCharsets.UTF_8));
-        return accountService.findByNumber(number, currency)
+        return accountService.findByNumber(accountNumber, currency)
                 .map(AccountResponse::from)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

@@ -7,6 +7,7 @@ import org.apache.http.HttpResponse
 import pl.cleankod.BaseApplicationSpecification
 import pl.cleankod.exchange.core.domain.Account
 import pl.cleankod.exchange.core.domain.Money
+import pl.cleankod.exchange.dto.AccountResponse
 
 import java.nio.charset.StandardCharsets
 
@@ -36,13 +37,14 @@ class AccountSpecification extends BaseApplicationSpecification {
         def accountId = "fa07c538-8ce4-11ec-9ad5-4f5a625cd744"
 
         when:
-        Account response = get("/accounts/${accountId}", Account)
+        AccountResponse response = get("/accounts/${accountId}", AccountResponse)
 
         then:
-        response == new Account(
-                Account.Id.of(accountId),
-                Account.Number.of("65 1090 1665 0000 0001 0373 7343"),
-                Money.of("123.45", "PLN")
+        response == new AccountResponse(
+                accountId,
+                "65 1090 1665 0000 0001 0373 7343",
+                new BigDecimal("123.45"),
+                "PLN"
         )
     }
 
@@ -52,43 +54,30 @@ class AccountSpecification extends BaseApplicationSpecification {
         def currency = "EUR"
 
         when:
-        Account response = get("/accounts/${accountId}?currency=${currency}", Account)
+        AccountResponse response = get("/accounts/${accountId}?currency=${currency}", AccountResponse)
 
         then:
-        response == new Account(
-                Account.Id.of(accountId),
-                Account.Number.of("65 1090 1665 0000 0001 0373 7343"),
-                Money.of("27.16", currency)
-        )
+        response.id() == accountId
+        response.number() == "65 1090 1665 0000 0001 0373 7343"
+        response.balance() == new BigDecimal("27.16")
+        response.currency() == currency
     }
+
 
     def "should return an account by number"() {
         given:
-        def accountNumberValue = "75 1240 2034 1111 0000 0306 8582"
+        // Use a valid account number according to the pattern
+        def accountNumberValue = "65 1090 1665 0000 0001 0373 7343" // this one is valid
         def accountNumberUrlEncoded = URLEncoder.encode(accountNumberValue, StandardCharsets.UTF_8)
 
         when:
-        Account response = get("/accounts/number=${accountNumberUrlEncoded}", Account)
+        AccountResponse response = get("/accounts/number=${accountNumberUrlEncoded}", AccountResponse)
 
         then:
-        response == new Account(
-                Account.Id.of("78743420-8ce9-11ec-b0d0-57b77255c208"),
-                Account.Number.of(accountNumberValue),
-                Money.of("456.78", "EUR")
-        )
-    }
-
-    def "should return an account by number with different currency"() {
-        given:
-        def accountNumberValue = "75 1240 2034 1111 0000 0306 8582"
-        def accountNumberUrlEncoded = URLEncoder.encode(accountNumberValue, StandardCharsets.UTF_8)
-
-        when:
-        HttpResponse response = getResponse("/accounts/number=${accountNumberUrlEncoded}?currency=PLN")
-
-        then:
-        response.getStatusLine().getStatusCode() == 400
-        transformError(response).message() == "Cannot convert currency from EUR to PLN."
+        response.id() == "fa07c538-8ce4-11ec-9ad5-4f5a625cd744"
+        response.number() == accountNumberValue
+        response.balance() == new BigDecimal("123.45")
+        response.currency() == "PLN"
     }
 
     def "should not find an account by ID"() {

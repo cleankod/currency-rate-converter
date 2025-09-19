@@ -31,8 +31,7 @@ public class AccountParameterService implements AccountService {
     }
 
     @Override
-    public Optional<Account> findByNumber(String number, String currencyCode) {
-        Account.Number accountNumber = Account.Number.of(number);
+    public Optional<Account> findByNumber(Account.Number accountNumber, String currencyCode) {
         if (currencyCode != null) {
             return findAccountAndConvertCurrencyUseCase.execute(accountNumber, Currency.getInstance(currencyCode));
         } else {

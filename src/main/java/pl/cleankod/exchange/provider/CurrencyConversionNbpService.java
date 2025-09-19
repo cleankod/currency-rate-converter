@@ -44,7 +44,7 @@ public class CurrencyConversionNbpService implements CurrencyConversionService {
             BigDecimal amountInBase = money.amount();
             if (!money.currency().equals(baseCurrency)) {
                 BigDecimal rateToBase = fetchRate(money.currency());
-                amountInBase = money.amount().multiply(rateToBase);
+                amountInBase = money.amount().multiply(rateToBase).setScale(2, RoundingMode.HALF_UP);
                 log.debug("Amount in base currency {}: {}", baseCurrency, amountInBase);
             }
             BigDecimal finalAmount = amountInBase;

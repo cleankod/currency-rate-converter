@@ -6,5 +6,5 @@ import java.util.Optional;
 
 public interface AccountService {
     Optional<Account> findById(String id, String currencyCode);
-    Optional<Account> findByNumber(String number, String currencyCode);
+    Optional<Account> findByNumber(Account.Number number, String currencyCode);
 }
