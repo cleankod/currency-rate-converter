@@ -15,6 +15,7 @@ import pl.cleankod.exchange.core.usecase.FindAccountAndConvertCurrencyUseCase;
 import pl.cleankod.exchange.core.usecase.FindAccountUseCase;
 import pl.cleankod.exchange.entrypoint.AccountController;
 import pl.cleankod.exchange.entrypoint.ExceptionHandlerAdvice;
+import pl.cleankod.exchange.entrypoint.filter.TracingFilter;
 import pl.cleankod.exchange.provider.AccountInMemoryRepository;
 import pl.cleankod.exchange.provider.CurrencyConversionNbpService;
 import pl.cleankod.exchange.provider.nbp.ExchangeRatesNbpClient;
@@ -44,8 +45,11 @@ public class ApplicationInitializer {
     }
 
     @Bean
-    CurrencyConversionService currencyConversionService(ExchangeRatesNbpClient exchangeRatesNbpClient) {
-        return new CurrencyConversionNbpService(exchangeRatesNbpClient);
+    CurrencyConversionService currencyConversionService(ExchangeRatesNbpClient exchangeRatesNbpClient, Environment environment) {
+        long ttlMillis = environment.getProperty("nbp.cache.ttl-ms", Long.class, 5 * 60 * 1000L);
+        int failureThreshold = environment.getProperty("nbp.cb.failure-threshold", Integer.class, 3);
+        long openMillis = environment.getProperty("nbp.cb.open-ms", Long.class, 30_000L);
+        return new CurrencyConversionNbpService(exchangeRatesNbpClient, ttlMillis, failureThreshold, openMillis);
     }
 
     @Bean
@@ -72,5 +76,10 @@ public class ApplicationInitializer {
     @Bean
     ExceptionHandlerAdvice exceptionHandlerAdvice() {
         return new ExceptionHandlerAdvice();
+    }
+
+    @Bean
+    TracingFilter tracingFilter() {
+        return new TracingFilter();
     }
 }
