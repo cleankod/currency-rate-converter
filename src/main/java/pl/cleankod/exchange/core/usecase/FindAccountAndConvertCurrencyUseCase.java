@@ -33,14 +33,14 @@ public class FindAccountAndConvertCurrencyUseCase {
     }
 
     private Money convert(Money money, Currency targetCurrency) {
-        if (!baseCurrency.equals(targetCurrency)) {
+        if (money.currency().equals(targetCurrency)) {
+            return money;
+        }
+        try {
             return money.convert(currencyConversionService, targetCurrency);
+        } catch (Exception e) {
+            throw new CurrencyConversionException(money.currency(), targetCurrency, e);
         }
-
-        if (!money.currency().equals(targetCurrency)) {
-            throw new CurrencyConversionException(money.currency(), targetCurrency);
-        }
-
-        return money;
     }
+
 }
