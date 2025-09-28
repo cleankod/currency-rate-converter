@@ -19,7 +19,9 @@ import pl.cleankod.exchange.provider.AccountInMemoryRepository;
 import pl.cleankod.exchange.provider.CurrencyConversionNbpService;
 import pl.cleankod.exchange.provider.nbp.ExchangeRatesNbpClient;
 import pl.cleankod.exchange.service.AccountService;
+import pl.cleankod.exchange.service.ExchangeRateProvider;
 import pl.cleankod.exchange.service.impl.AccountParameterService;
+import pl.cleankod.exchange.service.impl.NbpExchangeRateProviderImpl;
 
 import java.util.Currency;
 
@@ -46,9 +48,14 @@ public class ApplicationInitializer {
     }
 
     @Bean
-    CurrencyConversionService currencyConversionService(ExchangeRatesNbpClient exchangeRatesNbpClient, Environment environment) {
+    CurrencyConversionService currencyConversionService(ExchangeRateProvider exchangeRateProvider, Environment environment) {
         Currency baseCurrency = Currency.getInstance(environment.getRequiredProperty("app.base-currency"));
-        return new CurrencyConversionNbpService(exchangeRatesNbpClient, baseCurrency);
+        return new CurrencyConversionNbpService(exchangeRateProvider, baseCurrency);
+    }
+
+    @Bean
+    ExchangeRateProvider exchangeRateProvider(ExchangeRatesNbpClient exchangeRatesNbpClient){
+        return new NbpExchangeRateProviderImpl(exchangeRatesNbpClient);
     }
 
     @Bean
