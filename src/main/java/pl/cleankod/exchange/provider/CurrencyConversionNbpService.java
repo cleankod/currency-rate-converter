@@ -36,7 +36,6 @@ public class CurrencyConversionNbpService implements CurrencyConversionService {
         finalAmount = finalAmount.setScale(2, RoundingMode.HALF_UP);
         log.info("Converted amount: {} {}", finalAmount, targetCurrency);
         return Money.of(finalAmount, targetCurrency);
-
     }
 
     private BigDecimal getConvertedCurrencyAmount(Currency targetCurrency, BigDecimal amountInBase) {

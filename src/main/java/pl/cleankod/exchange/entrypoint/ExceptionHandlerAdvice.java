@@ -28,7 +28,7 @@ public class ExceptionHandlerAdvice {
 
     @ExceptionHandler(InvalidAccountNumberException.class)
     public ResponseEntity<ApiError> handleInvalidAccountNumberException(InvalidAccountNumberException ex, HttpServletRequest request) {
-        ApiError error = ApiError.of("Invalid account number", "The provided account number is invalid: " + ex.getAccountNumber(), request.getRequestURI());
+        ApiError error = ApiError.of("Invalid account number", "The provided account number is invalid: " , request.getRequestURI());
         return ResponseEntity.badRequest().body(error);
     }
 
