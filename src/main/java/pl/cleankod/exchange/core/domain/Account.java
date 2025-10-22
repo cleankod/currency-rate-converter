@@ -1,34 +1,35 @@
 package pl.cleankod.exchange.core.domain;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import pl.cleankod.util.Preconditions;
 
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-public record Account(Id id, Number number, Money balance) {
+public record Account(@JsonUnwrapped Id id, @JsonUnwrapped Number number, Money balance) {
 
-    public static record Id(UUID value) {
+    public static record Id(UUID id) {
         public Id {
-            Preconditions.requireNonNull(value);
+            Preconditions.requireNonNull(id);
         }
 
-        public static Id of(UUID value) {
-            return new Id(value);
+        public static Id of(UUID id) {
+            return new Id(id);
         }
 
-        public static Id of(String value) {
-            Preconditions.requireNonNull(value);
-            return new Id(UUID.fromString(value));
+        public static Id of(String id) {
+            Preconditions.requireNonNull(id);
+            return new Id(UUID.fromString(id));
         }
     }
 
-    public static record Number(String value) {
+    public static record Number(String number) {
         private static final Pattern PATTERN =
                 Pattern.compile("\\d{2}[ ]?\\d{4}[ ]?\\d{4}[ ]?\\d{4}[ ]?\\d{4}[ ]?\\d{4}[ ]?\\d{4}");
 
         public Number {
-            Preconditions.requireNonNull(value);
-            if (!PATTERN.matcher(value).matches()) {
+            Preconditions.requireNonNull(number);
+            if (!PATTERN.matcher(number).matches()) {
                 throw new IllegalArgumentException("The account number does not match the pattern: " + PATTERN);
             }
         }
