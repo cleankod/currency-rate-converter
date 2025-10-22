@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import pl.cleankod.exchange.core.gateway.AccountRepository;
 import pl.cleankod.exchange.core.gateway.CurrencyConversionService;
+import pl.cleankod.exchange.core.usecase.AccountQueryService;
 import pl.cleankod.exchange.core.usecase.FindAccountAndConvertCurrencyUseCase;
 import pl.cleankod.exchange.core.usecase.FindAccountUseCase;
 import pl.cleankod.exchange.entrypoint.AccountController;
@@ -63,11 +64,26 @@ public class ApplicationInitializer {
         return new FindAccountAndConvertCurrencyUseCase(accountRepository, currencyConversionService, baseCurrency);
     }
 
+    //@Bean
+//    AccountController accountController(FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase,
+//                                        FindAccountUseCase findAccountUseCase) {
+//        return new AccountController(findAccountAndConvertCurrencyUseCase, findAccountUseCase);
+//    }
+
+    // ✅ NEW BEAN: AccountQueryService
+
     @Bean
-    AccountController accountController(FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase,
-                                        FindAccountUseCase findAccountUseCase) {
-        return new AccountController(findAccountAndConvertCurrencyUseCase, findAccountUseCase);
+    AccountQueryService accountQueryService(FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase,
+                                            FindAccountUseCase findAccountUseCase) {
+        return new AccountQueryService(findAccountAndConvertCurrencyUseCase, findAccountUseCase);
     }
+
+    // ✅ UPDATED: AccountController now depends only on AccountQueryService
+    @Bean
+    AccountController accountController(AccountQueryService accountQueryService) {
+        return new AccountController(accountQueryService);
+    }
+
 
     @Bean
     ExceptionHandlerAdvice exceptionHandlerAdvice() {
