@@ -1,5 +1,7 @@
 package pl.cleankod.exchange.entrypoint;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.cleankod.exchange.core.domain.Account;
@@ -15,6 +17,9 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/accounts")
 public class AccountController {
+
+    private static final Logger log = LoggerFactory.getLogger(AccountController.class);
+
 
 //    private final FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase;
 //    private final FindAccountUseCase findAccountUseCase;
@@ -66,20 +71,53 @@ public class AccountController {
     public ResponseEntity<Account> findAccountById(
             @PathVariable String id,
             @RequestParam(required = false) String currency) {
+        log.info("Received request to fetch account with id{}, with currency{}", id, currency);
 
-        return accountQueryService.findById(id, currency)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            Optional<Account> accountOpt = accountQueryService.findById(id, currency);
+
+            if (accountOpt.isPresent()) {
+                log.debug("Account found for ID {}: {}", id, accountOpt.get());
+                return ResponseEntity.ok(accountOpt.get());
+            } else {
+                log.warn("No account found for ID: {}", id);
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            log.error("Error while fetching account by ID: {}", id, e);
+            return ResponseEntity.internalServerError()
+                    .body(null);
+        }
+//        return accountQueryService.findById(id, currency)
+//                .map(ResponseEntity::ok)
+//                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/number={number}")
     public ResponseEntity<Account> findAccountByNumber(
             @PathVariable String number,
             @RequestParam(required = false) String currency) {
+        log.info("Received request to fetch account with number: {}", number);
 
-        return accountQueryService.findByNumber(number, currency)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        try {
+            Optional<Account> accountOpt = accountQueryService.findByNumber(number, currency);
+
+            if (accountOpt.isPresent()) {
+                log.debug("Account found for number {}: {}", number, accountOpt.get());
+                return ResponseEntity.ok(accountOpt.get());
+            } else {
+                log.warn("No account found for number: {}", number);
+                return ResponseEntity.notFound().build();
+            }
+        } catch (Exception e) {
+            log.error("Error while fetching account by number: {}", number, e);
+            return ResponseEntity.internalServerError()
+                    .body(null);
+        }
+
+//        return accountQueryService.findByNumber(number, currency)
+//                .map(ResponseEntity::ok)
+//                .orElse(ResponseEntity.notFound().build());
     }
 
 

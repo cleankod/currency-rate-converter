@@ -4,6 +4,8 @@ import feign.Feign;
 import feign.httpclient.ApacheHttpClient;
 import feign.jackson.JacksonDecoder;
 import feign.jackson.JacksonEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -25,8 +27,13 @@ import java.util.Currency;
 @SpringBootConfiguration
 @EnableAutoConfiguration
 public class ApplicationInitializer {
+
+    private static final Logger log = LoggerFactory.getLogger(ApplicationInitializer.class);
+
     public static void main(String[] args) {
         SpringApplication.run(ApplicationInitializer.class, args);
+        log.info("✅ Currency Rate Converter application started successfully!");
+
     }
 
     @Bean

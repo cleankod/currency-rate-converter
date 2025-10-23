@@ -6,8 +6,8 @@ import pl.cleankod.util.Preconditions;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-public record Account(@JsonUnwrapped Id id, @JsonUnwrapped Number number, Money balance) {
-
+public record Account(@JsonUnwrapped Id id, @JsonUnwrapped Number number, Money balance)
+{
     public static record Id(UUID id) {
         public Id {
             Preconditions.requireNonNull(id);

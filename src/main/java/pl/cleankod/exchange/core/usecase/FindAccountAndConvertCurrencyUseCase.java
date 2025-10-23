@@ -1,5 +1,7 @@
 package pl.cleankod.exchange.core.usecase;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import pl.cleankod.exchange.core.domain.Account;
 import pl.cleankod.exchange.core.domain.Money;
 import pl.cleankod.exchange.core.gateway.AccountRepository;
