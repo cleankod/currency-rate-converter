@@ -32,7 +32,7 @@ public class ApplicationInitializer {
 
     public static void main(String[] args) {
         SpringApplication.run(ApplicationInitializer.class, args);
-        log.info("✅ Currency Rate Converter application started successfully!");
+        log.info("Currency Rate Converter application started successfully!");
 
     }
 
