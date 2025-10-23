@@ -47,7 +47,12 @@ jacoco {
 
 test {
     useJUnitPlatform()
-    finalizedBy jacocoTestReport   // ✅ run report automatically after tests
+    finalizedBy jacocoTestReport
+}
+
+tasks.test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
 }
 
 jacocoTestReport {
