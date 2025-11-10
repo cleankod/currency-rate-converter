@@ -1,0 +1,29 @@
+provider:
+  nbp-api:
+    circuitbreaker-name: nbpApi
+    base-url: http://api.nbp.pl/api
+app:
+  base-currency: PLN
+
+logging:
+  level:
+    org.springframework.cache: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %5p [traceId=%X{traceId:-}, spanId=%X{spanId:-}] %c{1} - %m%n"
+
+spring:
+  cache:
+    type: caffeine
+
+caffeine:
+  spec: maximumSize=50,expireAfterWrite=1h
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      nbpApi:
+        registerHealthIndicator: true
+        slidingWindowSize: 3
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 2s

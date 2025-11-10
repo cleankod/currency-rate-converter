@@ -1,5 +1,4 @@
-package pl.cleankod.exchange.core.domain
-
+package pl.cleankod.unit.exchange.core.domain
 
 import pl.cleankod.exchange.core.domain.Money
 import spock.lang.Specification
