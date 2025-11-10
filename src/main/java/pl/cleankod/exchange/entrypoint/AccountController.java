@@ -1,59 +1,60 @@
 package pl.cleankod.exchange.entrypoint;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.cleankod.exchange.core.domain.Account;
-import pl.cleankod.exchange.core.usecase.FindAccountAndConvertCurrencyUseCase;
-import pl.cleankod.exchange.core.usecase.FindAccountUseCase;
-
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.util.Currency;
-import java.util.Optional;
+import pl.cleankod.exchange.core.usecase.AccountUseCase;
+import pl.cleankod.exchange.entrypoint.model.ApiError;
 
 @RestController
 @RequestMapping("/accounts")
+@Slf4j
+@RequiredArgsConstructor
 public class AccountController {
 
-    private final FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase;
-    private final FindAccountUseCase findAccountUseCase;
+    private final AccountUseCase accountUseCase;
 
-    public AccountController(FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase,
-                             FindAccountUseCase findAccountUseCase) {
-        this.findAccountAndConvertCurrencyUseCase = findAccountAndConvertCurrencyUseCase;
-        this.findAccountUseCase = findAccountUseCase;
-    }
-
+    @Operation(summary = "Find account by ID", description = "Fetches account details by ID with optional currency conversion.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Account found", content = @Content(schema = @Schema(implementation = Account.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Account not found", content = @Content(schema = @Schema()))
+    })
     @GetMapping(path = "/{id}")
-    public ResponseEntity<Account> findAccountById(@PathVariable String id, @RequestParam(required = false) String currency) {
-        return Optional.ofNullable(currency)
-                .map(s ->
-                        findAccountAndConvertCurrencyUseCase.execute(Account.Id.of(id), Currency.getInstance(s))
-                                .map(ResponseEntity::ok)
-                                .orElse(ResponseEntity.notFound().build())
-                )
-                .orElseGet(() ->
-                        findAccountUseCase.execute(Account.Id.of(id))
-                                .map(ResponseEntity::ok)
-                                .orElse(ResponseEntity.notFound().build())
-                );
+    public ResponseEntity<Account> findAccountById(@PathVariable String id,
+                                                   @RequestParam(required = false) String currency) {
+        log.info("GET/findAccountById id=[{}] currency=[{}]", id, currency);
+        return accountUseCase.executeById(id, currency)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> {
+                    log.warn("Account could not be found for id=[{}] currency=[{}]", id, currency);
+                    return ResponseEntity.notFound().build();
+                });
     }
 
+    @Operation(summary = "Find account by Number", description = "Fetches account details by Number with optional currency conversion.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Account found", content = @Content(schema = @Schema(implementation = Account.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid parameter", content = @Content(schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Account not found", content = @Content(schema = @Schema()))
+    })
     @GetMapping(path = "/number={number}")
-    public ResponseEntity<Account> findAccountByNumber(@PathVariable String number, @RequestParam(required = false) String currency) {
-        Account.Number accountNumber = Account.Number.of(URLDecoder.decode(number, StandardCharsets.UTF_8));
-        return Optional.ofNullable(currency)
-                .map(s ->
-                        findAccountAndConvertCurrencyUseCase.execute(accountNumber, Currency.getInstance(s))
-                                .map(ResponseEntity::ok)
-                                .orElse(ResponseEntity.notFound().build())
-                )
-                .orElseGet(() ->
-                        findAccountUseCase.execute(accountNumber)
-                                .map(ResponseEntity::ok)
-                                .orElse(ResponseEntity.notFound().build())
-                );
+    public ResponseEntity<Account> findAccountByNumber(@PathVariable String number,
+                                                       @RequestParam(required = false) String currency) {
+        log.info("GET/findAccountByNumber id=[{}] currency=[{}]", number, currency);
+        return accountUseCase.executeByNumber(number, currency)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> {
+                    log.warn("Account could not be found for number=[{}] currency=[{}]", number, currency);
+                    return ResponseEntity.notFound().build();
+                });
     }
-
 
 }

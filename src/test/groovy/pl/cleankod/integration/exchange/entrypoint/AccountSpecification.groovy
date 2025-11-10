@@ -1,4 +1,4 @@
-package pl.cleankod.exchange
+package pl.cleankod.integration.exchange.entrypoint
 
 import com.github.tomakehurst.wiremock.WireMockServer
 import com.github.tomakehurst.wiremock.client.WireMock
@@ -12,23 +12,23 @@ import java.nio.charset.StandardCharsets
 
 class AccountSpecification extends BaseApplicationSpecification {
 
-    private static WireMockServer wireMockServer = new WireMockServer(
+    private static WireMockServer wireMockServerNBP = new WireMockServer(
             WireMockConfiguration.options()
                     .port(8081)
     )
 
     def setupSpec() {
-        wireMockServer.start()
+        wireMockServerNBP.start()
 
         def body = "{\"table\":\"A\",\"currency\":\"euro\",\"code\":\"EUR\",\"rates\":[{\"no\":\"026/A/NBP/2022\",\"effectiveDate\":\"2022-02-08\",\"mid\":4.5452}]}"
-        wireMockServer.stubFor(
+        wireMockServerNBP.stubFor(
                 WireMock.get("/exchangerates/rates/A/EUR/2022-02-08")
                         .willReturn(WireMock.ok(body))
         )
     }
 
     def cleanupSpec() {
-        wireMockServer.stop()
+        wireMockServerNBP.stop()
     }
 
     def "should return an account by ID"() {
@@ -111,5 +111,17 @@ class AccountSpecification extends BaseApplicationSpecification {
 
         then:
         response.getStatusLine().getStatusCode() == 404
+    }
+
+    def "should return unknown currency"() {
+        given:
+        def accountId = "fa07c538-8ce4-11ec-9ad5-4f5a625cd744"
+        def currency = "ALP"
+
+        when:
+        def response = getResponse("/accounts/${accountId}?currency=${currency}")
+
+        then:
+        response.getStatusLine().getStatusCode() == 400
     }
 }
