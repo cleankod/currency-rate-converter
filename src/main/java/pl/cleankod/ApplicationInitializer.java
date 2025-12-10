@@ -9,15 +9,17 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
-import pl.cleankod.exchange.core.gateway.AccountRepository;
+import pl.cleankod.account.core.gateway.AccountRepository;
+import pl.cleankod.account.usecase.FindAccountService;
 import pl.cleankod.exchange.core.gateway.CurrencyConversionService;
-import pl.cleankod.exchange.core.usecase.FindAccountAndConvertCurrencyUseCase;
-import pl.cleankod.exchange.core.usecase.FindAccountUseCase;
-import pl.cleankod.exchange.entrypoint.AccountController;
-import pl.cleankod.exchange.entrypoint.ExceptionHandlerAdvice;
-import pl.cleankod.exchange.provider.AccountInMemoryRepository;
+import pl.cleankod.account.usecase.FindAccountAndConvertCurrencyUseCase;
+import pl.cleankod.account.usecase.FindAccountUseCase;
+import pl.cleankod.account.entrypoint.AccountController;
+import pl.cleankod.exchange.usecase.ConvertCurrencyUseCase;
+import pl.cleankod.exchange.core.domain.error.ExceptionHandlerAdvice;
+import pl.cleankod.account.provider.AccountInMemoryRepository;
 import pl.cleankod.exchange.provider.CurrencyConversionNbpService;
-import pl.cleankod.exchange.provider.nbp.ExchangeRatesNbpClient;
+import pl.cleankod.exchange.core.gateway.ExchangeRatesNbpClient;
 
 import java.util.Currency;
 
@@ -44,8 +46,8 @@ public class ApplicationInitializer {
     }
 
     @Bean
-    CurrencyConversionService currencyConversionService(ExchangeRatesNbpClient exchangeRatesNbpClient) {
-        return new CurrencyConversionNbpService(exchangeRatesNbpClient);
+    CurrencyConversionService currencyConversionService(ExchangeRatesNbpClient exchangeRatesNbpClient, ConvertCurrencyUseCase convertCurrencyUseCase, CaffeineCacheManager cacheManager) {
+        return new CurrencyConversionNbpService(exchangeRatesNbpClient, convertCurrencyUseCase, cacheManager);
     }
 
     @Bean
@@ -64,13 +66,30 @@ public class ApplicationInitializer {
     }
 
     @Bean
-    AccountController accountController(FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase,
-                                        FindAccountUseCase findAccountUseCase) {
-        return new AccountController(findAccountAndConvertCurrencyUseCase, findAccountUseCase);
+    AccountController accountController(FindAccountService findAccountService, ExceptionHandlerAdvice handlerAdvice) {
+        return new AccountController( findAccountService, handlerAdvice);
+    }
+
+    @Bean
+    FindAccountService findAccountService(FindAccountAndConvertCurrencyUseCase findAccountAndConvertCurrencyUseCase,
+                                          FindAccountUseCase findAccountUseCase) {
+        return new FindAccountService( findAccountAndConvertCurrencyUseCase, findAccountUseCase);
     }
 
     @Bean
     ExceptionHandlerAdvice exceptionHandlerAdvice() {
         return new ExceptionHandlerAdvice();
     }
+
+    @Bean
+    ConvertCurrencyUseCase convertCurrencyUseCase() {
+        return new ConvertCurrencyUseCase();
+    }
+
+    @Bean
+    public CaffeineCacheManager caffeineCacheManager() {
+        return new CaffeineCacheManager();
+    }
+
+
 }
