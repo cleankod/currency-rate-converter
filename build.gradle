@@ -15,7 +15,7 @@ java {
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web:3.4.0'
+    implementation 'org.springframework.boot:spring-boot-starter-web:2.6.6'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.13.4.2'
     implementation 'io.github.openfeign:feign-httpclient:13.5'
     implementation 'io.github.openfeign:feign-jackson:11.8'

@@ -46,21 +46,6 @@ public final class Result<T, E> {
         return error;
     }
 
-    public <U> Result<U, E> map(Function<T, U> mapper) {
-        if (isOk()) {
-            return ok(mapper.apply(success));
-        }
-        return error(error);
-    }
-
-    public <U> Result<U, E> flatMap(Function<T, Result<U, E>> mapper) {
-        if (isOk()) {
-            return mapper.apply(success);
-        }
-        return Result.error(error);
-    }
-
-
     @Override
     public String toString() {
         return isOk()

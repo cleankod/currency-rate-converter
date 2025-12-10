@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import pl.cleankod.AppError;
 import pl.cleankod.account.core.domain.Account;
-import pl.cleankod.account.core.error.AccountNotFoundError;;
+import pl.cleankod.account.core.error.AccountNotFoundError;
 import pl.cleankod.util.Result;
 
 @ControllerAdvice

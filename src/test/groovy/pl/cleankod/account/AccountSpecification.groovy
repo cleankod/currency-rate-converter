@@ -6,8 +6,8 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration
 import org.apache.http.HttpResponse
 import pl.cleankod.BaseApplicationSpecification
 import pl.cleankod.account.core.domain.Account
-import pl.cleankod.account.core.domain.AccountId;
-import pl.cleankod.account.core.domain.AccountNumber;
+import pl.cleankod.account.core.domain.AccountId
+import pl.cleankod.account.core.domain.AccountNumber
 import pl.cleankod.account.core.domain.Money
 
 import java.nio.charset.StandardCharsets
