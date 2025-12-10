@@ -1,26 +1,56 @@
 package pl.cleankod.exchange.provider;
 
-import pl.cleankod.exchange.core.domain.Money;
+import feign.FeignException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import pl.cleankod.account.core.domain.Money;
+import pl.cleankod.CaffeineCacheManager;
+import pl.cleankod.exchange.core.domain.error.CurrencyConversionError;
+import pl.cleankod.exchange.core.domain.error.NbpAPIException;
+import pl.cleankod.exchange.core.domain.error.NbpNoDataFoundException;
 import pl.cleankod.exchange.core.gateway.CurrencyConversionService;
-import pl.cleankod.exchange.provider.nbp.ExchangeRatesNbpClient;
-import pl.cleankod.exchange.provider.nbp.model.RateWrapper;
+import pl.cleankod.exchange.core.gateway.ExchangeRatesNbpClient;
+import pl.cleankod.exchange.usecase.ConvertCurrencyUseCase;
+import pl.cleankod.util.Result;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.Currency;
 
 public class CurrencyConversionNbpService implements CurrencyConversionService {
-    private final ExchangeRatesNbpClient exchangeRatesNbpClient;
 
-    public CurrencyConversionNbpService(ExchangeRatesNbpClient exchangeRatesNbpClient) {
+    private final Logger log = LoggerFactory.getLogger(CurrencyConversionNbpService.class);
+
+    private final ExchangeRatesNbpClient exchangeRatesNbpClient;
+    private final ConvertCurrencyUseCase convertCurrencyUseCase;
+    private final CaffeineCacheManager cacheManager;
+
+    public CurrencyConversionNbpService(ExchangeRatesNbpClient exchangeRatesNbpClient, ConvertCurrencyUseCase convertCurrencyUseCase, CaffeineCacheManager cacheManager) {
         this.exchangeRatesNbpClient = exchangeRatesNbpClient;
+        this.convertCurrencyUseCase = convertCurrencyUseCase;
+        this.cacheManager = cacheManager;
     }
 
     @Override
-    public Money convert(Money money, Currency targetCurrency) {
-        RateWrapper rateWrapper = exchangeRatesNbpClient.fetch("A", targetCurrency.getCurrencyCode());
-        BigDecimal midRate = rateWrapper.rates().get(0).mid();
-        BigDecimal calculatedRate = money.amount().divide(midRate, RoundingMode.HALF_UP);
-        return new Money(calculatedRate, targetCurrency);
+    public Result<Money, CurrencyConversionError> convert(Money money, Currency targetCurrency) {
+        BigDecimal midRate;
+        try {
+            midRate = getMidRate(money.currency(), targetCurrency);
+            return convertCurrencyUseCase.convert(money, midRate, targetCurrency);
+        } catch (FeignException.BadRequest e) {
+            log.error("Bad Request sent to NBP.");
+            return Result.error(new NbpAPIException());
+        } catch (FeignException.NotFound e) {
+            log.error("Data not found in NBP for source currency {}.", money.currency().getCurrencyCode());
+            return Result.error(new NbpNoDataFoundException());
+        }
     }
+
+    private BigDecimal getMidRate(Currency base, Currency target) {
+        String key = base + "-" + target;
+        return cacheManager.getOrLoad(key, () -> {
+            var wrapper = exchangeRatesNbpClient.fetch("A", target.getCurrencyCode());
+            return wrapper.rates().get(0).mid();
+        });
+    }
+
 }
